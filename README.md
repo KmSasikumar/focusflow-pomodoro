@@ -1,30 +1,21 @@
 # FocusFlow
 
-FocusFlow is a small, self-contained Pomodoro focus timer and task tracker. It runs entirely in the browser with no dependencies, build step, or server.
+FocusFlow pairs a 25-minute Pomodoro timer with a personal task list.
 
-## Features
+## Run locally
 
-- 25-minute focus timer with Start, Pause/Resume, and Reset controls
-- Large `mm:ss` countdown with a progress bar
-- Clear completion message when the focus session ends
-- Add, complete/incomplete, and delete tasks
-- Completed/total task statistics
-- Empty-state message when no tasks exist
-- Validation that prevents blank tasks
-- Tasks and completion states saved in `localStorage`, so they remain after reloading
-- Responsive layout for mobile and desktop
-- Accessible labels, live status messages, and keyboard-friendly controls
+Open `index.html` in a modern browser. No installation, server, build step or internet connection is needed.
 
-## Tech Used
+## Using FocusFlow
 
-- HTML
-- CSS
-- Vanilla JavaScript
-- Browser `localStorage`
+- Select **Start** to begin. The countdown and shrinking ring show time remaining. Pause and resume as needed, or reset to 25 minutes.
+- At 00:00 the timer displays **Session complete**. Select Start for another session.
+- Type a task and press Enter or select **Add**. Blank entries are rejected.
+- Check or uncheck tasks to update the completed count. Use the trash button to delete a task. An empty list shows a prompt.
+- Use Tab to move between controls and Space to toggle a checkbox. The two panels stack on small screens.
 
-## How to Run
+## Technology and storage
 
-1. Download or clone this repository.
-2. Open `index.html` directly in a modern web browser.
+The single HTML file contains vanilla JavaScript, CSS and inline SVG icons. There are no external dependencies.
 
-No installation, package manager, internet connection, or build command is required.
+Tasks and completion states are saved in browser localStorage. Reopen the same file in the same browser profile to keep your list. Local file storage behavior varies by browser. If storage is blocked, changes may be lost on reload. Reloading resets the timer.
