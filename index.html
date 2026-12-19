@@ -1,439 +1,401 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FocusFlow</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --text: #172033;
-      --muted: #667085;
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --border: #d9deea;
-      --success: #15803d;
-      --danger: #dc2626;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 32px 16px;
-      background: linear-gradient(145deg, #eef2ff, var(--bg) 55%);
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    main {
-      width: min(760px, 100%);
-      margin: 0 auto;
-    }
-
-    header { text-align: center; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); letter-spacing: -0.04em; }
-    header p { margin: 8px 0 0; color: var(--muted); }
-
-    .card {
-      margin-bottom: 20px;
-      padding: clamp(20px, 5vw, 36px);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      box-shadow: 0 18px 45px rgba(31, 41, 77, 0.09);
-    }
-
-    .timer-card { text-align: center; }
-    .eyebrow {
-      margin: 0;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-
-    #timerDisplay {
-      margin: 10px 0 18px;
-      font-size: clamp(4.5rem, 18vw, 8rem);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.06em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-track {
-      height: 12px;
-      overflow: hidden;
-      background: #e6e9f5;
-      border-radius: 999px;
-    }
-
-    #progressBar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #6366f1, #06b6d4);
-      border-radius: inherit;
-      transition: width 0.3s linear;
-    }
-
-    #timerStatus {
-      min-height: 1.5em;
-      margin: 16px 0;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    #timerStatus.complete { color: var(--success); }
-
-    .controls, .task-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    button, input { font: inherit; }
-
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 11px 18px;
-      cursor: pointer;
-      font-weight: 700;
-      transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { transform: translateY(-1px); }
-    button:disabled { cursor: not-allowed; opacity: 0.45; }
-    button:focus-visible, input:focus-visible {
-      outline: 3px solid rgba(79, 70, 229, 0.35);
-      outline-offset: 2px;
-    }
-
-    .primary { background: var(--accent); color: #fff; }
-    .primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .secondary { background: #e8ebf7; color: var(--text); }
-    .secondary:hover:not(:disabled) { background: #dbe0f2; }
-
-    .tasks-heading {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    h2 { margin: 0; font-size: 1.45rem; }
-    #taskStats { margin: 0; color: var(--muted); font-weight: 700; white-space: nowrap; }
-
-    .task-form { justify-content: stretch; }
-    #taskInput {
-      flex: 1 1 260px;
-      min-width: 0;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      background: #fff;
-    }
-
-    #formMessage {
-      min-height: 1.4em;
-      margin: 10px 0 0;
-      color: var(--danger);
-      font-size: 0.92rem;
-    }
-
-    #taskList {
-      display: grid;
-      gap: 10px;
-      margin: 14px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #fbfcff;
-    }
-
-    .task-item input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      flex: 0 0 auto;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .task-text { flex: 1; overflow-wrap: anywhere; }
-    .task-item.completed .task-text {
-      color: var(--muted);
-      text-decoration: line-through;
-    }
-
-    .delete-button {
-      padding: 8px 11px;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .delete-button:hover { background: #fecaca; }
-
-    .empty-state {
-      margin: 18px 0 2px;
-      padding: 24px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    @media (max-width: 520px) {
-      body { padding-top: 20px; }
-      .controls button { flex: 1; }
-      .task-form button { width: 100%; }
-      .tasks-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FocusFlow</title>
+<style>
+  :root {
+    --ink: #292621;
+    --muted: #706960;
+    --orange: #f66231;
+    --line: #e6e1da;
+    font: 16px/1.5 system-ui, sans-serif;
+    color: var(--ink);
+    background: #f8f7f3;
+  }
+  * { box-sizing: border-box }
+  body { margin: auto; width: min(1040px, 92%) }
+  header, h1, h2, .heading, .controls, form, li, label, button, time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header, .heading { justify-content: space-between }
+  header { padding: 32px 0; border-bottom: 1px solid var(--line) }
+  h1, h2, p, ul { margin: 0 }
+  h1 { font-size: 26px; letter-spacing: -1.2px }
+  h2 { font-size: 21px; letter-spacing: -.65px }
+  time, #stats, #empty, #warning { font-size: 14px; color: var(--muted) }
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  h1 svg { width: 36px; height: 36px; color: var(--orange); stroke-width: 4 }
+  h2 svg { color: #dc5021; width: 23px; height: 23px }
+  main {
+    display: grid;
+    grid-template-columns: 44fr 56fr;
+    gap: 24px;
+    margin: clamp(32px, 8vh, 96px) 0;
+    align-items: start;
+  }
+  section {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 34px);
+    border-radius: 26px;
+    border: 1px solid var(--line);
+    background: white;
+    box-shadow: 0 5px 16px #46331606;
+    min-height: 500px;
+  }
+  #timer { background: #ffebdc; border-color: #f7dac5 }
+  .dial {
+    --left: 360deg;
+    width: min(100%, 296px);
+    aspect-ratio: 1;
+    position: relative;
+    margin: 28px auto;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    border-radius: 50%;
+    background: conic-gradient(var(--orange) var(--left), #f2d4be 0);
+    isolation: isolate;
+  }
+  .dial::before, .dial::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    background: #fff4ea;
+    border-radius: 50%;
+    z-index: -1;
+  }
+  .dial::after {
+    inset: 21px;
+    background: repeating-conic-gradient(#c7ac98 0 .55deg, transparent .55deg 6deg);
+    mask: radial-gradient(closest-side, transparent 94%, black 95%);
+  }
+  #clock {
+    font: 600 clamp(52px, 8vw, 74px)/1.2 system-ui;
+    letter-spacing: -.055em;
+    font-variant-numeric: tabular-nums;
+  }
+  #status {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #925034;
+  }
+  button, input { font: inherit; color: inherit }
+  button {
+    background: var(--ink);
+    color: white;
+    justify-content: center;
+    border: none;
+    border-radius: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 50px;
+    padding: 0 20px;
+  }
+  button:hover { background: #49443e }
+  :focus-visible { outline: 3px solid #226297; outline-offset: 3px }
+  .controls { justify-content: center }
+  #toggle { flex: 1.35; background: var(--orange); color: #281407 }
+  #toggle:hover { background: #ff8053 }
+  #toggle svg { fill: currentColor; stroke: none }
+  #reset {
+    flex: 1;
+    background: #fff8f2;
+    color: var(--ink);
+    border: 1px solid #ebcbb6;
+  }
+  #reset:hover { background: white }
+  .heading { flex-wrap: wrap }
+  #stats { font-size: 13px; font-weight: 500 }
+  form { margin: 26px 0 16px }
+  #task {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding: 0 15px;
+    border-radius: 13px;
+    border: 1px solid #dcd8d1;
+    background: #fcfbf9;
+  }
+  #empty { text-align: center; padding: 82px 0 42px }
+  #empty strong {
+    display: block;
+    color: var(--ink);
+    font-size: 17px;
+    margin: 20px 0 4px;
+  }
+  #empty svg {
+    width: 92px;
+    height: 80px;
+    stroke-width: 2.4;
+    color: #934121;
+  }
+  ul { list-style: none; padding: 0 }
+  li { border-bottom: 1px solid var(--line); padding: 10px 0 }
+  label { flex: 1; overflow-wrap: anywhere; cursor: pointer; min-height: 44px }
+  input[type=checkbox] {
+    accent-color: #b53f18;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    cursor: pointer;
+  }
+  :checked + span { color: var(--muted); text-decoration: line-through }
+  li button {
+    color: var(--muted);
+    background: transparent;
+    min-height: 44px;
+    width: 44px;
+    padding: 0;
+  }
+  li button:hover { color: #af3516; background: #fff1e8 }
+  @media (max-width: 780px) {
+    body { max-width: 530px }
+    main { grid-template-columns: 1fr; margin: 22px 0; gap: 18px }
+    header { padding: 18px 0 }
+    h1 { font-size: 22px }
+    time { font-size: 12px }
+    section { min-height: 0 }
+    .dial { width: min(100%, 246px); margin: 18px auto }
+    #clock { font-size: min(16vw, 62px) }
+    #empty { padding: 26px 0 }
+    button { padding: 0 12px; gap: 6px }
+  }
+  @media (max-width: 380px) {
+    time svg, form svg { display: none }
+    section { padding: 16px }
+  }
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>FocusFlow</h1>
-      <p>Focus for 25 minutes. Track what matters.</p>
-    </header>
+<header>
+  <h1>
+    <svg aria-hidden="true" viewBox="0 0 32 32">
+      <path d="M4 20V12M12 26V6M20 22V10M28 18V14"/>
+    </svg>
+    FocusFlow
+  </h1>
+  <time>
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="3"/>
+      <path d="M7 3v4m10-4v4M3 10h18"/>
+    </svg>
+    <span id="date"></span>
+  </time>
+</header>
+<main>
+  <section id="timer" aria-labelledby="timerTitle">
+    <h2 id="timerTitle">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/>
+      </svg>
+      Focus timer
+    </h2>
+    <div class="dial">
+      <div id="clock" role="timer" aria-label="Time remaining">25:00</div>
+      <p id="status" role="status">Ready</p>
+    </div>
+    <div class="controls">
+      <button id="toggle">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path id="symbol"/></svg>
+        <span>Start</span>
+      </button>
+      <button id="reset">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>
+        </svg>
+        Reset
+      </button>
+    </div>
+  </section>
+  <section aria-labelledby="tasksTitle">
+    <div class="heading">
+      <h2 id="tasksTitle">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="m2 6 2 2 4-5M11 6h11M2 16l2 2 4-5m3 3h11"/>
+        </svg>
+        My tasks
+      </h2>
+      <p id="stats" role="status"></p>
+    </div>
+    <form>
+      <input id="task" aria-label="New task" placeholder="Add a task…" required maxlength="250">
+      <button>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+        Add
+      </button>
+    </form>
+    <p id="warning" role="alert"></p>
+    <ul aria-label="Tasks"></ul>
+    <div id="empty">
+      <svg viewBox="0 0 92 80" aria-hidden="true">
+        <circle cx="46" cy="42" r="36" fill="#fff0e4" stroke="none"/>
+        <g transform="rotate(-9 46 40)">
+          <rect x="27" y="16" width="42" height="55" rx="6" fill="#ffad80" stroke="none"/>
+          <rect x="23" y="12" width="42" height="55" rx="6" fill="#fffaf5"/>
+          <rect x="35" y="8" width="18" height="9" rx="3" fill="#ff8860"/>
+          <path d="m31 29 3 3 5-6m-8 15 3 3 5-6M45 30h11m-11 12h11M32 54h24"/>
+        </g>
+        <path stroke="#f66231" d="M76 8v10m-5-5h10M9 46v8m-4-4h8M8 16l5 5"/>
+      </svg>
+      <strong>No tasks yet</strong>
+      Add your first task to get started.
+    </div>
+  </section>
+</main>
+<template id="row">
+  <li>
+    <label><input type="checkbox"><span></span></label>
+    <button title="Delete task">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
+      </svg>
+    </button>
+  </li>
+</template>
+<script>
+  const $ = selector => document.querySelector(selector);
+  $('#date').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric'
+  });
 
-    <section class="card timer-card" aria-labelledby="timerHeading">
-      <p class="eyebrow" id="timerHeading">Pomodoro Timer</p>
-      <div id="timerDisplay" role="timer" aria-label="25 minutes remaining">25:00</div>
-      <div class="progress-track" aria-hidden="true">
-        <div id="progressBar"></div>
-      </div>
-      <p id="timerStatus" aria-live="polite">Ready when you are.</p>
-      <div class="controls">
-        <button class="primary" id="startButton" type="button">Start</button>
-        <button class="secondary" id="pauseButton" type="button" disabled>Pause</button>
-        <button class="secondary" id="resetButton" type="button">Reset</button>
-      </div>
-    </section>
+  // A deadline keeps the countdown accurate when background ticks are delayed.
+  const duration = 25 * 60 * 1000;
+  let remaining = duration;
+  let deadline;
+  let interval = null;
 
-    <section class="card" aria-labelledby="tasksHeading">
-      <div class="tasks-heading">
-        <h2 id="tasksHeading">Tasks</h2>
-        <p id="taskStats">0 of 0 completed</p>
-      </div>
+  function drawTime() {
+    const seconds = Math.ceil(remaining / 1000);
+    const pad = n => String(n).padStart(2, '0');
+    const value = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+    $('#clock').textContent = value;
+    $('.dial').style.setProperty('--left', remaining / duration * 360 + 'deg');
+    document.title = (remaining ? value : 'Session complete') + ' · FocusFlow';
+  }
 
-      <form class="task-form" id="taskForm">
-        <label class="sr-only" for="taskInput">New task</label>
-        <input id="taskInput" type="text" placeholder="Add a task..." autocomplete="off" maxlength="200">
-        <button class="primary" type="submit">Add Task</button>
-      </form>
-      <p id="formMessage" aria-live="polite"></p>
+  function setState(message, action) {
+    $('#status').textContent = message;
+    $('#toggle span').textContent = action;
+    $('#symbol').setAttribute('d', interval === null
+      ? 'M6 3L21 12L6 21Z' : 'M5 4h5v16H5zM14 4h5v16h-5z');
+    drawTime();
+  }
 
-      <ul id="taskList" aria-label="Task list"></ul>
-      <p class="empty-state" id="emptyState">No tasks yet. Add your first task above.</p>
-    </section>
-  </main>
+  function stop() {
+    clearInterval(interval);
+    interval = null;
+  }
 
-  <script>
-    (() => {
-      "use strict";
+  function tick() {
+    remaining = Math.max(0, deadline - Date.now());
+    if (remaining) return drawTime();
+    stop();
+    setState('Session complete', 'Start');
+  }
 
-      const FOCUS_SECONDS = 25 * 60;
-      const STORAGE_KEY = "focusflow-tasks";
+  $('#toggle').onclick = () => {
+    if (interval !== null) {
+      tick();
+      stop();
+      if (remaining) setState('Paused', 'Resume');
+      return;
+    }
+    if (!remaining) remaining = duration;
+    deadline = Date.now() + remaining;
+    interval = setInterval(tick, 250);
+    setState('Focusing', 'Pause');
+  };
 
-      const timerDisplay = document.getElementById("timerDisplay");
-      const progressBar = document.getElementById("progressBar");
-      const timerStatus = document.getElementById("timerStatus");
-      const startButton = document.getElementById("startButton");
-      const pauseButton = document.getElementById("pauseButton");
-      const resetButton = document.getElementById("resetButton");
-      const taskForm = document.getElementById("taskForm");
-      const taskInput = document.getElementById("taskInput");
-      const formMessage = document.getElementById("formMessage");
-      const taskList = document.getElementById("taskList");
-      const emptyState = document.getElementById("emptyState");
-      const taskStats = document.getElementById("taskStats");
+  function reset() {
+    stop();
+    remaining = duration;
+    setState('Ready', 'Start');
+  }
+  $('#reset').onclick = reset;
+  reset();
 
-      let remainingSeconds = FOCUS_SECONDS;
-      let timerId = null;
-      let tasks = loadTasks();
+  // Keep the list usable even if the browser blocks local storage.
+  const key = 'focusflow.tasks.v1';
+  const input = $('#task');
+  const list = $('ul');
+  let tasks = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    tasks = saved.filter(t => typeof t?.text === 'string' && typeof t.done === 'boolean');
+  } catch {
+    $('#warning').textContent = 'Saved tasks could not be loaded.';
+  }
 
-      function loadTasks() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-          if (!Array.isArray(saved)) return [];
-          return saved.filter(task =>
-            task && typeof task.text === "string" && task.text.trim()
-          ).map(task => ({
-            id: String(task.id || Date.now() + Math.random()),
-            text: task.text,
-            completed: Boolean(task.completed)
-          }));
-        } catch {
-          return [];
-        }
-      }
+  function updateStats() {
+    const count = tasks.filter(t => t.done).length;
+    $('#stats').textContent = count + ' of ' + tasks.length + ' completed';
+    $('#empty').hidden = tasks.length > 0;
+  }
 
-      function saveTasks() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-        } catch {
-          formMessage.textContent = "Tasks could not be saved in this browser.";
-        }
-      }
+  function save() {
+    updateStats();
+    try {
+      localStorage.setItem(key, JSON.stringify(tasks));
+      $('#warning').textContent = '';
+    } catch {
+      $('#warning').textContent = 'Changes could not be saved in this browser.';
+    }
+  }
 
-      function formatTime(seconds) {
-        const minutes = Math.floor(seconds / 60);
-        const remainder = seconds % 60;
-        return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-      }
+  function appendTask(task) {
+    const row = $('#row').content.firstElementChild.cloneNode(true);
+    const checkbox = row.querySelector('input');
+    const remove = row.querySelector('button');
+    row.querySelector('span').textContent = task.text;
+    checkbox.checked = task.done;
+    checkbox.onchange = () => {
+      task.done = checkbox.checked;
+      save();
+    };
+    remove.setAttribute('aria-label', 'Delete ' + task.text);
+    remove.onclick = () => {
+      const neighbor = row.nextElementSibling || row.previousElementSibling;
+      tasks.splice(tasks.indexOf(task), 1);
+      row.remove();
+      save();
+      (neighbor?.querySelector('button') || input).focus();
+    };
+    list.append(row);
+  }
 
-      function renderTimer() {
-        timerDisplay.textContent = formatTime(remainingSeconds);
-        timerDisplay.setAttribute(
-          "aria-label",
-          `${Math.ceil(remainingSeconds / 60)} minutes remaining`
-        );
-        const elapsed = FOCUS_SECONDS - remainingSeconds;
-        progressBar.style.width = `${(elapsed / FOCUS_SECONDS) * 100}%`;
-      }
+  input.oninput = () => input.setCustomValidity('');
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) {
+      input.setCustomValidity('Enter a task before adding it.');
+      input.reportValidity();
+      return;
+    }
+    const task = { text, done: false };
+    tasks.push(task);
+    appendTask(task);
+    save();
+    input.value = '';
+    input.focus();
+  };
 
-      function setTimerButtons() {
-        const running = timerId !== null;
-        startButton.disabled = running || remainingSeconds === 0;
-        startButton.textContent = remainingSeconds < FOCUS_SECONDS && remainingSeconds > 0 ? "Resume" : "Start";
-        pauseButton.disabled = !running;
-      }
-
-      function stopTimer() {
-        if (timerId !== null) {
-          clearInterval(timerId);
-          timerId = null;
-        }
-      }
-
-      function completeTimer() {
-        stopTimer();
-        remainingSeconds = 0;
-        renderTimer();
-        timerStatus.textContent = "Focus session complete. Great work — take a break!";
-        timerStatus.classList.add("complete");
-        setTimerButtons();
-      }
-
-      function startTimer() {
-        if (timerId !== null || remainingSeconds === 0) return;
-        timerStatus.textContent = "Focusing...";
-        timerStatus.classList.remove("complete");
-        timerId = setInterval(() => {
-          remainingSeconds -= 1;
-          if (remainingSeconds <= 0) {
-            completeTimer();
-            return;
-          }
-          renderTimer();
-        }, 1000);
-        setTimerButtons();
-      }
-
-      function pauseTimer() {
-        if (timerId === null) return;
-        stopTimer();
-        timerStatus.textContent = "Paused.";
-        setTimerButtons();
-      }
-
-      function resetTimer() {
-        stopTimer();
-        remainingSeconds = FOCUS_SECONDS;
-        timerStatus.textContent = "Ready when you are.";
-        timerStatus.classList.remove("complete");
-        renderTimer();
-        setTimerButtons();
-      }
-
-      function renderTasks() {
-        taskList.replaceChildren();
-
-        tasks.forEach(task => {
-          const item = document.createElement("li");
-          item.className = `task-item${task.completed ? " completed" : ""}`;
-
-          const checkbox = document.createElement("input");
-          checkbox.type = "checkbox";
-          checkbox.checked = task.completed;
-          checkbox.setAttribute("aria-label", `Mark "${task.text}" as ${task.completed ? "incomplete" : "complete"}`);
-          checkbox.addEventListener("change", () => {
-            task.completed = checkbox.checked;
-            saveTasks();
-            renderTasks();
-          });
-
-          const text = document.createElement("span");
-          text.className = "task-text";
-          text.textContent = task.text;
-
-          const deleteButton = document.createElement("button");
-          deleteButton.className = "delete-button";
-          deleteButton.type = "button";
-          deleteButton.textContent = "Delete";
-          deleteButton.setAttribute("aria-label", `Delete "${task.text}"`);
-          deleteButton.addEventListener("click", () => {
-            tasks = tasks.filter(savedTask => savedTask.id !== task.id);
-            saveTasks();
-            renderTasks();
-          });
-
-          item.append(checkbox, text, deleteButton);
-          taskList.appendChild(item);
-        });
-
-        const completed = tasks.filter(task => task.completed).length;
-        taskStats.textContent = `${completed} of ${tasks.length} completed`;
-        emptyState.hidden = tasks.length !== 0;
-      }
-
-      taskForm.addEventListener("submit", event => {
-        event.preventDefault();
-        const text = taskInput.value.trim();
-
-        if (!text) {
-          formMessage.textContent = "Please enter a task before adding it.";
-          taskInput.focus();
-          return;
-        }
-
-        tasks.push({
-          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-          text,
-          completed: false
-        });
-        taskInput.value = "";
-        formMessage.textContent = "";
-        saveTasks();
-        renderTasks();
-        taskInput.focus();
-      });
-
-      startButton.addEventListener("click", startTimer);
-      pauseButton.addEventListener("click", pauseTimer);
-      resetButton.addEventListener("click", resetTimer);
-
-      renderTimer();
-      setTimerButtons();
-      renderTasks();
-    })();
-  </script>
+  tasks.forEach(appendTask);
+  updateStats();
+</script>
 </body>
 </html>
